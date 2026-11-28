@@ -37,12 +37,14 @@ p6df::modules::scala::langmgr::init() {
 ######################################################################
 p6df::modules::scala::langs() {
 
-  local previous
-  previous=$(p6df::modules::scala::scalaenv::latest::installed)
-  scalaenv uninstall -f "$previous"
 
   local latest
   latest=$(p6df::modules::scala::scalaenv::latest)
+  # nuke the old one
+  local previous=$(p6df::modules::scala::scalaenv::latest::installed)
+  if [[ -n "$previous" && "$previous" != "$latest" ]]; then
+    scalaenv uninstall -f "$previous"
+  fi
   scalaenv install -f "$latest"
   scalaenv global "$latest"
   scalaenv rehash
